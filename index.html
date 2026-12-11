@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biology 101 — Diversity of Living Things</title>
+<style>
+:root{--ink:#172b3a;--muted:#607282;--accent:#176b59;--pale:#eaf5f1;--line:#dce6e3;--white:#fff;--bad:#a33b3b;--good:#18734d}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f6;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:850px;margin:28px auto;padding:0 16px}.hero{background:linear-gradient(135deg,#123e3a,#1b7864);color:white;padding:28px;border-radius:20px}
+h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.15;margin:0 0 10px}.hero p{margin:0;color:#e0f2eb}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pill{background:#ffffff20;border:1px solid #ffffff45;border-radius:999px;padding:5px 11px;font-size:.88rem}
+.panel,.question,.result{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px;box-shadow:0 5px 18px #193a2d08}
+.instructions{color:var(--muted);margin:0}.topline{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;margin-bottom:10px}
+progress{width:100%;height:9px;accent-color:var(--accent);margin:4px 0 18px}
+.qtitle{font-size:1.08rem;font-weight:700;margin:0 0 14px}.options{display:grid;gap:9px}
+.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:#fff}
+.option:hover{border-color:var(--accent);background:#f6fbf9}.option input{margin-top:5px;accent-color:var(--accent)}
+.option.selected{border-color:var(--accent);background:var(--pale)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 30px}
+button{border:0;border-radius:11px;padding:12px 18px;font-weight:700;font-size:.96rem;cursor:pointer}
+.primary{background:var(--accent);color:white}.secondary{background:#e6efec;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none}.feedback{margin-top:12px;padding:12px;border-radius:10px;background:#f0f5f3;color:var(--muted);font-size:.94rem}
+.score{font-size:2.6rem;font-weight:800;color:var(--accent)}.review-item{border-top:1px solid var(--line);padding:14px 0}.correct{color:var(--good);font-weight:700}.incorrect{color:var(--bad);font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px}
+@media(max-width:520px){main{margin:14px auto}.hero{padding:22px}.panel,.question,.result{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<h1>Biology 101</h1>
+<p>Diversity of Living Things — Domains, the Six Kingdoms and their characteristics.</p>
+<div class="meta"><span class="pill">50 multiple-choice questions</span><span class="pill">Options A–D</span><span class="pill">Instant score + review</span></div>
+</header>
+<section class="panel" id="intro">
+<p class="instructions"><strong>Instructions:</strong> Choose one answer for each question. You can move back and forth before submitting. Your score and answer review will appear when you finish.</p>
+<p class="instructions" style="margin-top:10px">Coverage: Domains Bacteria, Archaea and Eukarya; the six-kingdom classification; Archaebacteria, Eubacteria, Protista, Fungi and Animalia. Kingdom Plantae is mentioned only as part of the classification overview and is not tested in detail.</p>
+<button class="primary" style="margin-top:16px" onclick="startQuiz()">Start quiz</button>
+</section>
+<section id="quiz" class="hidden">
+<div class="panel"><div class="topline"><span id="counter">Question 1 of 50</span><span id="answered">0 answered</span></div><progress id="progress" value="1" max="50"></progress><div id="questionArea"></div></div>
+<div class="controls"><button class="secondary" id="prev" onclick="move(-1)">Previous</button><button class="primary" id="next" onclick="move(1)">Next</button><button class="primary hidden" id="submit" onclick="submitQuiz()">Submit answers</button></div>
+</section>
+<section id="results" class="result hidden"></section>
+<footer>Biology 101 • Diversity of Living Things</footer>
+</main>
+<script>
+const questions = [
+["Which three domains are used in the three-domain system of classification?",["Bacteria, Fungi and Animalia","Bacteria, Archaea and Eukarya","Archaea, Protista and Plantae","Eukarya, Monera and Fungi"],1,"The three domains are Bacteria, Archaea and Eukarya."],
+["Which feature is found in organisms belonging to domain Eukarya?",["Cells without a plasma membrane","A nucleus enclosed by a membrane","Peptidoglycan in every cell wall","Only one circular chromosome"],1,"Eukaryotic cells have a membrane-bound nucleus."],
+["Members of domain Bacteria are generally:",["Prokaryotic","Eukaryotic","Always multicellular","Without ribosomes"],0,"Bacteria are prokaryotes and lack a membrane-bound nucleus."],
+["Which domain includes organisms whose cell walls typically lack peptidoglycan?",["Bacteria","Archaea","Eukarya","All three domains"],1,"Archaea do not have the peptidoglycan cell walls typical of bacteria."],
+["The six-kingdom system recognises which group as separate kingdoms?",["Archaebacteria and Eubacteria","Mammalia and Reptilia","Algae and Protozoa only","Viruses and prions"],0,"The six kingdoms are Archaebacteria, Eubacteria, Protista, Fungi, Plantae and Animalia."],
+["Which kingdom contains organisms that are prokaryotic and commonly have peptidoglycan in their cell walls?",["Archaebacteria","Eubacteria","Fungi","Protista"],1,"Eubacteria are prokaryotes; most have peptidoglycan in their cell walls."],
+["Which kingdom is made up mainly of organisms with cells that have a nucleus, but does not fit neatly into the plant, animal or fungi kingdoms?",["Protista","Archaebacteria","Eubacteria","Animalia"],0,"Protista is a diverse group of eukaryotes that do not belong to the other traditional kingdoms."],
+["Which kingdom obtains nutrients by absorption and includes yeasts and moulds?",["Animalia","Fungi","Eubacteria","Archaebacteria"],1,"Fungi absorb nutrients from their surroundings; yeasts and moulds are examples."],
+["Which kingdom consists of multicellular eukaryotes that obtain food by ingestion and usually lack cell walls?",["Fungi","Protista","Animalia","Eubacteria"],2,"Animals are multicellular eukaryotes that ingest food and lack cell walls."],
+["Which of the following is a characteristic shared by all organisms in domain Eukarya?",["They are all multicellular","They all photosynthesise","Their cells contain a nucleus","Their cell walls contain peptidoglycan"],2,"All eukaryotic cells have a membrane-bound nucleus; they may be unicellular or multicellular."],
+["Archaea are different from bacteria in part because:",["Archaea have nuclei","Their cell membranes contain distinctive lipids","All archaea cause disease","Bacteria have no DNA"],1,"Archaeal membrane lipids have distinctive chemical linkages and structures."],
+["Which statement about archaea is correct?",["All live only in extreme environments","Some live in ordinary environments as well as extreme ones","They are all photosynthetic","They are multicellular"],1,"Although some archaea are extremophiles, many occur in ordinary environments."],
+["Methanogens are archaea that:",["Produce methane as part of their metabolism","Cause malaria","Make bread rise by fermentation","Have chloroplasts"],0,"Methanogens produce methane, commonly in oxygen-free environments."],
+["Many halophilic archaea are adapted to environments with:",["Very high salt concentrations","No water at all","High levels of oxygen only","Freezing temperatures only"],0,"Halophiles are adapted to high-salt environments."],
+["Thermophilic archaea are commonly associated with:",["Very hot environments","Freshly fallen leaves only","The human bloodstream only","Low-salt freshwater only"],0,"Thermophiles grow best at high temperatures."],
+["Which statement about bacterial genetic material is generally correct?",["It is enclosed in a membrane-bound nucleus","It is found in a nucleoid region","It is made of protein only","Bacteria have no genetic material"],1,"Bacterial DNA is located in a nucleoid region rather than a nucleus."],
+["The usual shape of a coccus bacterium is:",["Rod-shaped","Spiral-shaped","Spherical","Comma-shaped"],2,"Cocci are spherical or roughly round bacteria."],
+["Bacilli are bacteria that are typically:",["Rod-shaped","Spherical","Star-shaped","Flat and leaf-like"],0,"Bacilli are rod-shaped bacteria."],
+["A bacterium with a spiral shape is commonly described as a:",["Coccus","Bacillus","Spirillum","Diplococcus"],2,"Spirilla are spiral-shaped bacteria."],
+["Which structure helps some bacteria move through liquid environments?",["Flagellum","Nucleus","Mitochondrion","Chloroplast"],0,"A flagellum can provide motility."],
+["A bacterial endospore mainly helps the bacterium to:",["Reproduce rapidly","Survive unfavourable conditions","Carry out photosynthesis","Move towards light"],1,"Endospores are resistant survival structures, not reproductive structures."],
+["Binary fission in bacteria is a process of:",["Asexual cell division","Sexual reproduction involving gametes","Spore fusion","Meiosis"],0,"Binary fission produces two daughter cells from one bacterial cell."],
+["Cyanobacteria are important because many species:",["Carry out oxygen-producing photosynthesis","Are multicellular animals","Absorb nutrients as fungi do","Lack chlorophyll-like pigments"],0,"Cyanobacteria perform oxygenic photosynthesis."],
+["Some cyanobacteria contribute to the nitrogen cycle by:",["Fixing atmospheric nitrogen","Releasing methane from animals","Turning oxygen into glucose","Digesting cellulose in fungi"],0,"Certain cyanobacteria convert atmospheric nitrogen into biologically usable forms."],
+["Which is a common way bacteria exchange genetic material directly from one cell to another?",["Conjugation","Budding","Pollination","Fragmentation"],0,"Conjugation involves DNA transfer between bacterial cells, often through cell-to-cell contact."],
+["Which of these is a unicellular eukaryotic organism commonly classified as a protist?",["Amoeba","Mushroom","Earthworm","Bacillus"],0,"Amoeba is a unicellular eukaryote classified among protists."],
+["Amoeba moves and captures food using:",["Pseudopodia","Hyphae","Cilia only","A cell wall"],0,"Pseudopodia are temporary projections used in movement and feeding."],
+["Paramecium moves mainly by means of:",["Flagella","Cilia","Pseudopodia","Hyphae"],1,"Paramecium uses many short cilia for movement and feeding."],
+["Euglena is often described as mixotrophic because it can:",["Only absorb nutrients from dead matter","Photosynthesise and also obtain nutrients in other ways","Only ingest whole prey","Produce mushrooms"],1,"Euglena can photosynthesise and may obtain organic nutrients when conditions require."],
+["Which structure in many protists helps remove excess water from the cell?",["Contractile vacuole","Cell wall","Ribosome","Nucleoid"],0,"A contractile vacuole helps with osmoregulation by expelling excess water."],
+["Malaria is caused by a protist belonging to the genus:",["Plasmodium","Rhizopus","Escherichia","Saccharomyces"],0,"Plasmodium species cause malaria."],
+["Many algae are ecologically important because they:",["Form a major part of aquatic primary production","Are all disease-causing parasites","Lack chlorophyll","Are all prokaryotic"],0,"Photosynthetic algae form the base of many aquatic food webs."],
+["Fungi obtain nutrients mainly through:",["Ingestion using a mouth","Absorption after external digestion","Photosynthesis","Chemosynthesis in all species"],1,"Fungi release enzymes externally and absorb the resulting small molecules."],
+["The thread-like filaments that make up the body of many fungi are called:",["Hyphae","Cilia","Flagella","Pseudopodia"],0,"Hyphae are the filaments that form a fungal network."],
+["A mass or network of fungal hyphae is called a:",["Mycelium","Capsid","Nucleoid","Thallus of an animal"],0,"A mycelium is a network of hyphae."],
+["The cell wall of most fungi is primarily made of:",["Peptidoglycan","Chitin","Cellulose only","Silica"],1,"Chitin is a major structural component of fungal cell walls."],
+["Yeast is best described as a:",["Unicellular fungus","Multicellular animal","Prokaryotic bacterium","Photosynthetic plant"],0,"Yeasts are unicellular fungi."],
+["A common method of asexual reproduction in yeast is:",["Budding","Binary fission in all species","Pollination","Fertilisation"],0,"Many yeasts reproduce asexually by budding."],
+["Which fungal group includes bread moulds such as Rhizopus in traditional introductory classification?",["Zygomycetes","Mammals","Ciliates","Cyanobacteria"],0,"Rhizopus is traditionally taught among the zygomycetes."],
+["Which statement best distinguishes fungi from green plants?",["Fungi generally lack chlorophyll and absorb nutrients","Fungi have no cells","Fungi are always prokaryotic","Fungi make food only by photosynthesis"],0,"Fungi are heterotrophs that absorb nutrients and generally do not photosynthesise."],
+["Lichens are associations between a fungus and:",["A photosynthetic partner such as an alga or cyanobacterium","An insect and a mammal","Two animal species","A virus and a bacterium"],0,"A lichen is a partnership involving a fungus and a photosynthetic organism."],
+["Animals are described as heterotrophs because they:",["Make all their food by photosynthesis","Obtain organic nutrients by consuming other organisms","Absorb minerals through hyphae","Fix atmospheric nitrogen"],1,"Animals obtain energy and nutrients by consuming other organisms or organic matter."],
+["Which feature is generally characteristic of animals?",["Cell walls made of chitin","Multicellularity and no cell walls","Prokaryotic cells","Chloroplasts in every cell"],1,"Animals are multicellular eukaryotes whose cells lack cell walls."],
+["Most animals reproduce sexually, with:",["Fusion of gametes","Conjugation between bacterial cells","Budding as the only method","Binary fission"],0,"Sexual reproduction commonly involves the fusion of male and female gametes."],
+["An animal with a backbone is classified as a:",["Vertebrate","Invertebrate","Fungus","Protist"],0,"Vertebrates possess a vertebral column or backbone."],
+["Which of the following is an invertebrate?",["Frog","Tilapia","Earthworm","Lizard"],2,"Earthworms lack a backbone and are invertebrates."],
+["Which feature is typical of mammals?",["Feathers","Mammary glands that produce milk","Gills throughout life","A chitinous exoskeleton"],1,"Mammals possess mammary glands and typically have hair or fur."],
+["Which group of animals has feathers?",["Birds","Amphibians","Molluscs","Cnidarians"],0,"Feathers are a defining characteristic of birds."],
+["Which statement about the kingdom system is most accurate?",["All six kingdoms belong to one domain","The six kingdoms are grouped within the three domains","Viruses are one of the six kingdoms","Kingdom Plantae belongs to domain Bacteria"],1,"The six kingdoms are arranged within the three domains: Bacteria, Archaea and Eukarya."],
+["Which pairing is correct?",["Fungi — photosynthetic autotrophs","Eubacteria — prokaryotes","Animalia — peptidoglycan cell walls","Protista — all multicellular organisms"],1,"Eubacteria are prokaryotic organisms."]
+];
+let order=[],index=0,answers={};
+function startQuiz(){order=questions.map((_,i)=>i);index=0;answers={};document.getElementById('intro').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render()}
+function render(){
+ const q=questions[order[index]],area=document.getElementById('questionArea');
+ document.getElementById('counter').textContent=`Question ${index+1} of ${order.length}`;
+ document.getElementById('answered').textContent=`${Object.keys(answers).length} answered`;
+ document.getElementById('progress').value=index+1;
+ area.innerHTML=`<p class="qtitle">${index+1}. ${q[0]}</p><div class="options">${q[1].map((v,j)=>`<label class="option ${answers[order[index]]===j?'selected':''}"><input type="radio" name="answer" value="${j}" ${answers[order[index]]===j?'checked':''}><span><strong>${'ABCD'[j]}.</strong> ${v}</span></label>`).join('')}</div>`;
+ area.querySelectorAll('input').forEach(el=>el.addEventListener('change',e=>{answers[order[index]]=Number(e.target.value);render()}));
+ document.getElementById('prev').disabled=index===0;
+ document.getElementById('next').classList.toggle('hidden',index===order.length-1);
+ document.getElementById('submit').classList.toggle('hidden',index!==order.length-1);
+}
+function move(d){index=Math.max(0,Math.min(order.length-1,index+d));render()}
+function submitQuiz(){
+ let score=0;order.forEach(id=>{if(answers[id]===questions[id][2])score++});
+ document.getElementById('quiz').classList.add('hidden');const box=document.getElementById('results');box.classList.remove('hidden');
+ let pct=Math.round(score/order.length*100);
+ box.innerHTML=`<h2>Quiz complete!</h2><div class="score">${score} / ${order.length}</div><p><strong>${pct}%</strong> correct. ${pct>=80?'Excellent work!':pct>=60?'Good effort — review the explanations below.':'Keep practising — the explanations will help you improve.'}</p><button class="primary" onclick="location.reload()">Try again</button><h3 style="margin-top:24px">Answer review</h3>`+order.map((id,n)=>{let q=questions[id],a=answers[id],ok=a===q[2];return `<div class="review-item"><p><strong>${n+1}. ${q[0]}</strong></p><p class="${ok?'correct':'incorrect'}">${ok?'Correct':'Not quite'} — Your answer: ${a===undefined?'Not answered':String.fromCharCode(65+a)+'. '+q[1][a]}</p><p><strong>Correct answer:</strong> ${'ABCD'[q[2]]}. ${q[1][q[2]]}</p><p class="feedback">${q[3]}</p></div>`}).join('');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
